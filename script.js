@@ -1,98 +1,127 @@
-function Gameboard() {
-    const rows = 3
-    const columns = 3
-    const board = []
-
-    for (let i = 0; i < rows; i++) {
-        board[i] = []
-        for (let j = 0; j < columns; j++){
-            board[i].push(Box())
-        }
-    }
-
-    const getBoard = () => board
-    
-    const makeMove = (row, box, player) => {
-        const availableBoxes = board[row]
-        .filter((box) => box.getValue() === 0)
-        .map((row) => row[box])
-
-        if (!availableBoxes.length) return
-
-        board[row][box].addMove(player)
-    }
-    
-    const printBoard = () => {
-        const boardWithTics = board.map((row) => 
-        row.map((box) => box.getValue()))
-        console.log(boardWithTics)
-    }
-
-    return { getBoard, makeMove, printBoard}
-}
-
-function Box() {
-    let value = 0 
-
-    const addMove = (player) => {
-        value = player
-    }
-
-    const getValue = () => value
-
-    return {
-        addMove,
-        getValue
-    }
-}
-
-function GameController(
-    playerOneName = "Player One",
-    playerTwoName = "Player Two"
-) {
-    const board = Gameboard()
-
-    const players = [
-        {
-            name: playerOneName,
-            move: 'X'
-        },
-        {
-            name: playerTwoName,
-            move: 'O'
-        }
+const Gameboard = (() => {
+    const board = [
+        "", "", "",
+        "", "", "",
+        "", "", "",
     ]
 
-    let activePlayer = players[0]
+    const getBoard = ()=> board
 
-    const switchPlayerTurn = () => {
-        activePlayer = activePlayer === players[0] ? players[1] : players[0]
-    }
-    const getActivePlayer = ()=> activePlayer
+    const placeMark = (index, mark) => {
+        if (board[index] !== '') return false;
+        board[index] = mark
+        return true
+    } 
 
-    const printNewRound = ()=> {
-        board.printBoard()
-        console.log(`${getActivePlayer().name}'s turn.`)
-    }
-
-    const playRound = (row, box) => {
-        console.log(`Play ${getActivePlayer().name}'s move.`)
-        board.makeMove(row, box, getActivePlayer().move)
-
-        const getWinner = () => {
-            const 
+    const resetBoard = ()=> {
+        for (let i = 0; i < board.length; i++) {
+            board[i] = ''
         }
-        
-        switchPlayerTurn()
-        printNewRound()
     }
 
-    printNewRound();
+    return { getBoard, placeMark, resetBoard }
+})()
 
-    return {
-        playRound,
-        getActivePlayer,
+console.log('Tic-Tac-Toe')
+
+const GameController = (()=> {
+    let player1;
+    let player2;
+    let currentPlayer; 
+    let gameOver; 
+
+    const winningMoves = [
+        [0, 1, 2], 
+        [3, 4, 5],
+        [6, 7, 8],
+        [0, 3, 6],
+        [1, 4, 7],
+        [2, 5, 8], 
+        [0, 4, 8],
+        [2, 4, 6]
+    ]
+
+    const Player = (name, mark) => {
+        return { name, mark }
     }
-}
 
-const game = GameController()
+    const startGame = (name1 = 'Player1', name2 = 'Player2') => {
+        player1 = Player(name1, 'X')
+        player2 = Player(name2, 'O')
+
+        currentPlayer = player1
+        gameOver = false;
+        Gameboard.resetBoard()
+        console.log(Gameboard.getBoard())
+    }
+
+    const getCurrentPlayer = () => currentPlayer
+
+    const getWinner = () => {
+        const board = Gameboard.getBoard()
+
+        for (let i = 0; i < winningMoves.length; i++) {
+            const [a, b, c] = winningMoves[i]
+
+            if (
+                board[a] !== "" &&
+                board[a] === board[b] &&
+                board[a] === board[c]
+            ) {
+                return true
+            }
+        }
+
+        return false
+    }
+    
+    const checkTie = ()=> {
+        const board = Gameboard.getBoard()
+        return board.every(box => box !== '')
+    }
+
+    const changePlayerTurn = () => {
+        currentPlayer = currentPlayer === player1 ? player2 : player1
+    }
+
+    const playRound = (index) => {
+        const currBoad = Gameboard.getBoard()
+
+        if (gameOver) {
+            console.log('Game Over')
+        }
+
+        const validMove = Gameboard.placeMark(index, currentPlayer.mark)
+        console.log(
+            currBoad[0], currBoad[1], currBoad[2]
+        )
+        console.log(
+            currBoad[3], currBoad[4], currBoad[5]
+        )
+        console.log(
+            currBoad[6], currBoad[7], currBoad[8]
+        )
+
+
+        if (!validMove) {
+            console.log('Invalid move.')
+            return
+        }
+
+        if (getWinner()) {
+            gameOver = true;
+            console.log(`${currentPlayer} wins!`)
+            return
+        }
+
+        if(checkTie()) {
+            gameOver = true
+            console.log('Tie game. Nobody wins.')
+            return
+        }
+
+        changePlayerTurn()
+    }
+
+    return { startGame, playRound, getCurrentPlayer }
+})()
