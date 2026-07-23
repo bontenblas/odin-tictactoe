@@ -1,4 +1,4 @@
-const Gameboard = (() => {
+const GameBoard = (() => {
     const board = [
         "", "", "",
         "", "", "",
@@ -51,14 +51,14 @@ const GameController = (()=> {
 
         currentPlayer = player1
         gameOver = false;
-        Gameboard.resetBoard()
-        console.log(Gameboard.getBoard())
+        GameBoard.resetBoard()
+        console.log(GameBoard.getBoard())
     }
 
     const getCurrentPlayer = () => currentPlayer
 
     const getWinner = () => {
-        const board = Gameboard.getBoard()
+        const board = GameBoard.getBoard()
 
         for (let i = 0; i < winningMoves.length; i++) {
             const [a, b, c] = winningMoves[i]
@@ -76,7 +76,7 @@ const GameController = (()=> {
     }
     
     const checkTie = ()=> {
-        const board = Gameboard.getBoard()
+        const board = GameBoard.getBoard()
         return board.every(box => box !== '')
     }
 
@@ -85,43 +85,61 @@ const GameController = (()=> {
     }
 
     const playRound = (index) => {
-        const currBoad = Gameboard.getBoard()
+        const currBoad = GameBoard.getBoard()
 
         if (gameOver) {
-            console.log('Game Over')
+            return 'Game Over!'
         }
 
-        const validMove = Gameboard.placeMark(index, currentPlayer.mark)
-        console.log(
-            currBoad[0], currBoad[1], currBoad[2]
-        )
-        console.log(
-            currBoad[3], currBoad[4], currBoad[5]
-        )
-        console.log(
-            currBoad[6], currBoad[7], currBoad[8]
-        )
+        const validMove = GameBoard.placeMark(index, currentPlayer.mark)
+
+        // console.log(
+        //     currBoad[0], currBoad[1], currBoad[2]
+        // )
+        // console.log(
+        //     currBoad[3], currBoad[4], currBoad[5]
+        // )
+        // console.log(
+        //     currBoad[6], currBoad[7], currBoad[8]
+        // )
 
 
         if (!validMove) {
-            console.log('Invalid move.')
-            return
+            return 'Invalid move!'
         }
 
         if (getWinner()) {
             gameOver = true;
-            console.log(`${currentPlayer} wins!`)
-            return
+            return `${currentPlayer.name} wins!`
         }
 
         if(checkTie()) {
             gameOver = true
-            console.log('Tie game. Nobody wins.')
-            return
+            return 'Tie game. Nobody wins.'
         }
 
         changePlayerTurn()
     }
 
     return { startGame, playRound, getCurrentPlayer }
+})()
+
+const DisplayBoard = (()=> {
+    const mainContainer = document.getElementById('main-container')
+    const boardContainer = document.getElementById('board-container')
+    const cells = document.querySelectorAll('.cells')
+    const announce = document.createElement('p')
+    announce.textContent = 'text'
+    mainContainer.appendChild(announce)
+
+    cells.forEach((cell, index) => {
+        cell.addEventListener('click', () => {
+            const playerMark = GameController.getCurrentPlayer().mark
+            cell.innerHTML = playerMark
+            announce.textContent = GameController.playRound(index)
+            GameBoard.placeMark(index, playerMark)
+        })
+    })
+
+    GameController.startGame()
 })()
