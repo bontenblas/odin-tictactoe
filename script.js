@@ -50,7 +50,7 @@ const GameController = (()=> {
         return { name, mark }
     }
 
-    const startGame = (name1 = 'Player1', name2 = 'Player2') => {
+    const startGame = (name1, name2) => {
         player1 = Player(name1, 'X')
         player2 = Player(name2, 'O')
 
@@ -189,8 +189,14 @@ const DisplayBoard = (()=> {
         e.preventDefault()
         const getPlayer1 = player1Input.value.trim()
         const getPlayer2 = player2Input.value.trim()
-        GameController.startGame(getPlayer1, getPlayer2)
-        showNamesDialog.close()
-        announce.textContent = "Game Started!"
+
+        if (getPlayer1 === '' || getPlayer2 === '') {
+            return
+        } else {
+            GameController.startGame(getPlayer1, getPlayer2)
+            showNamesDialog.close()
+            announce.textContent = "Game Started!"
+        }
+        
     })
 })()
