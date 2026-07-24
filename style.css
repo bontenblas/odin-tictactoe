@@ -1,4 +1,4 @@
-body, #main-container {
+body {
     display: flex;
     flex-direction: column;
     background-color: antiquewhite;
@@ -6,10 +6,29 @@ body, #main-container {
     align-items: center;
 }
 
+#main-container {
+    width: 60vw;
+    height: 60vh;
+    display: flex;
+    flex-direction: column;
+    padding: 6px;
+    align-items: center;
+    /* background-color: blueviolet; */
+}
+
+#btn-container {
+    width: 100%;
+    height: 3em;
+    /* background-color: rgb(243, 159, 56); */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
 #board-container {
     background-color: aqua;
-    width: 600px;
-    height: 600px;
+    width: 60vw;
+    height: 60vh;
     display: grid;
     justify-items: center;
     align-items: center;
@@ -22,3 +41,28 @@ body, #main-container {
     width: 100%;
     height: 100%;
 }
+
+button {
+    width: 20%;
+    height: 70%;
+    margin: 0;
+    font-size: 20px;
+    text-align: center;
+}
+
+#announce-container {
+    margin: 0;
+    /* background-color: chartreuse; */
+    width: 80%;
+    height: 12%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+}
+
+#announce {
+    font-size: 40px;
+    margin: 0;
+}
+

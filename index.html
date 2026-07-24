@@ -9,7 +9,29 @@
 <body>
     <h1>Tic-Tac-Toe</h1>
     
+    <dialog id="show-names-dialog">
+        <h2>Set Player Names</h2>
+        <form id="names-form">
+            <div>
+                <label id="player1-label" for="player1-input">Player 1:</label>
+                <input type="text" placeholder="Set Player 1 name" id="player1-input">
+            </div>
+
+            <div>
+                <label id="player2-label" for="player2-input">Player 2:</label>
+                <input type="text" placeholder="Set Player 2 name" id="player2-input">
+            </div>
+
+            <button id="set-names" type="submit">Done</button>
+        </form>
+    </dialog>
+
     <div id="main-container">
+        <div id="btn-container">
+            <button id="reset-btn">Reset</button>
+            <button id="start-btn">Start</button>
+        </div>
+        
         <div id="board-container">
             <div class="cells"></div>
             <div class="cells"></div>

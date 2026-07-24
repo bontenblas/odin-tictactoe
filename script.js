@@ -1,3 +1,8 @@
+// ++-------------------------------------------------------------------------------++
+// TODO:
+// - improve design
+// ++-------------------------------------------------------------------------------++
+
 const GameBoard = (() => {
     const board = [
         "", "", "",
@@ -28,7 +33,7 @@ const GameController = (()=> {
     let player1;
     let player2;
     let currentPlayer; 
-    let gameOver; 
+    let gameOver;
 
     const winningMoves = [
         [0, 1, 2], 
@@ -125,21 +130,67 @@ const GameController = (()=> {
 })()
 
 const DisplayBoard = (()=> {
+    const showNamesDialog = document.getElementById('show-names-dialog')
+    const namesForm = document.getElementById('names-form')
+    const setNames = document.getElementById('set-names')
+    const player1Input = document.getElementById('player1-input')
+    const player2Input = document.getElementById('player2-input')
     const mainContainer = document.getElementById('main-container')
     const boardContainer = document.getElementById('board-container')
     const cells = document.querySelectorAll('.cells')
+    const announceContainer = document.createElement('div')
     const announce = document.createElement('p')
-    announce.textContent = 'text'
-    mainContainer.appendChild(announce)
+    const resetBtn = document.getElementById('reset-btn')
+    const startBtn = document.getElementById('start-btn')
+    mainContainer.appendChild(announceContainer)
+    announceContainer.id = 'announce-container'
+    announce.id = 'announce'
+    // announce.textContent = 'test'
+    announceContainer.appendChild(announce)
 
     cells.forEach((cell, index) => {
         cell.addEventListener('click', () => {
-            const playerMark = GameController.getCurrentPlayer().mark
-            cell.innerHTML = playerMark
-            announce.textContent = GameController.playRound(index)
-            GameBoard.placeMark(index, playerMark)
+            if (
+                GameController.playRound() === 'Game Over!' || 
+                GameController.getCurrentPlayer === undefined
+            ) {
+                return
+            } else { 
+                const playerMark = GameController.getCurrentPlayer().mark
+                announce.textContent = GameController.playRound(index)
+                if (announce.textContent === 'Invalid move!') {
+                    return
+                } else {
+                    cell.innerHTML = playerMark
+                    GameBoard.placeMark(index, playerMark)
+                }
+            }
         })
     })
 
-    GameController.startGame()
+    startBtn.addEventListener('click', ()=> {
+        showNamesDialog.showModal()
+        startBtn.disabled = true
+        cells.forEach(cell => {
+            cell.innerHTML = ''
+        })
+    })
+
+    resetBtn.addEventListener('click', ()=> {
+        GameBoard.resetBoard()
+        GameController.startGame()
+        cells.forEach(cell => {
+            cell.innerHTML = ''
+            announce.textContent = ''
+        })
+    })
+
+    showNamesDialog.addEventListener('submit', (e)=> {
+        e.preventDefault()
+        const getPlayer1 = player1Input.value.trim()
+        const getPlayer2 = player2Input.value.trim()
+        GameController.startGame(getPlayer1, getPlayer2)
+        showNamesDialog.close()
+        announce.textContent = "Game Started!"
+    })
 })()
